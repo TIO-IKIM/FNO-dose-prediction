@@ -1,0 +1,4 @@
+The weights cannot be added to the repo due to Github's upload size limits.
+The final weights used in the paper are available at:
+
+https://www.dropbox.com/scl/fo/5j4zpsreq6wfpg2fmd8rm/h?rlkey=jo6g3nfvymfekfwbuoftgxs2q&dl=0

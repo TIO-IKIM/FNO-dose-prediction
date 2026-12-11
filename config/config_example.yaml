@@ -1,0 +1,55 @@
+data_loading:
+  num_workers: 2                     # PyTorch DataLoader workers
+  bucket_name: "BUCKET_NAME"         # MinIO / S3 bucket name
+  access_key: "ACCESS_KEY"           # MinIO / S3 access key
+  secret_key: "SECRET_KEY"           # MinIO / S3 secret key
+  endpoint: "ENDPOINT_URL"           # MinIO / S3 server endpoint (e.g., "minio.example.org:9000")
+  secure: True                       # Use HTTPS/TLS for S3 connection
+  cal_prefix: "data/CT_calibration"  # Path to stoichiometric HU-to-SPR calibration tables
+  txt_prefix: "data/patient_data"    # Path to patient split / metadata files
+  data_prefix: "data"                # Root data directory for local caching
+  num_workers_data_loading: 5        # Parallel threads for initial S3 DICOM retrieval
+  prefix: "S3_PREFIX_TO_DATA"        # Prefix path inside the S3 bucket
+  num_nodes: 1
+  devices: 1
+  augmentation: False
+  keep_data: True                  # Keep preprocessed BEV tensors cached on disk
+
+hyperparameters:
+  num_epochs: 200
+  learning_rate: 0.0001              # Initial AdamW learning rate (decays via cosine annealing)
+  batch_size: 4
+  accumulated_grad_patches: 1
+  double_precision: False
+  name: "film_fno_run"               # Run name for checkpoints and logging
+  mode: "train"                      # Execution mode ("train" or "test")
+  split_ratio: [0.7, 0.1]            # Patient-level split: [train, val] (remaining 0.2 = test)
+  accelerator: "gpu"
+  variable_input_size: False
+
+model_params:
+  base_filters: 32                   # Initial channels in the 3D U-Net branch
+  cut_area: [96, 96, 336]            # BEV bounding box in mm (x, y, z); corresponds to 64x64x224 at 1.5 mm
+  include_wet: True                  # Include on-the-fly residual WEPL channel (W)
+  include_scale: True
+  scalar_dims: 7                     # Dimensionality of beamline metadata vector (energy, gantry/couch, etc.)
+  width: 64                          # Latent channel width after 1x1x1 spatial lifting
+  NO_modes: [16, 16, 32]             # Retained low-frequency 3D Fourier modes (kx, ky, kz)
+  num_hybrid_layers: 4               # Number of parallel 3D FNO + 3D U-Net + FiLM blocks
+  num_FNO_layers: 0                  # Number of 3D FNO blocks without FiLM conditioning (0 = all FiLM)
+  num_pool_layers: 3
+  drop_prob: 0.1
+  projector_width: 128
+  scale_invariant: False
+  film_hidden_dim: 64                # Hidden dimension of the FiLM conditioning MLP
+  radial_map: True                   # Include geometric radial distance channel (R)
+  normalize_dose: True
+
+logger:
+  checkpoint_path: "./checkpoints/"
+  log_path: "./logs/"
+  no_logs: True                      # Set to False to enable Weights & Biases (wandb) logging
+  wandb_tags: "film-fno"
+  log_every_n_epochs: 1
+  small_test: False                  # Set to True only for fast debugging on a small data subset
+  wandb_entity: "WANDB_ENTITY"
