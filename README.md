@@ -4,15 +4,16 @@ FiLM-Conditioned 3D Fourier Neural Operators for Range-Shifter-Aware Pencil-Beam
 
 ## Overview
 
-This repository provides the PyTorch implementation of **FiLM-FNO**, a Feature-wise Linear Modulation-conditioned 3D Fourier Neural Operator surrogate for single-pencil-beam proton therapy dose calculation with upstream range-shifter (RS) awareness. Given a volumetric input tensor on a spot-centric Beam's-Eye-View (BEV) grid ($1.5\text{ mm}$ isotropic spacing, $96 \times 96 \times 336\text{ mm}^3$)—comprising the planning CT stopping power ratio map ($\mathbf{S}$), analytical residual water-equivalent path length ($\mathbf{W}$), and transverse radial distance ($\mathbf{R}$)—alongside a six-element beamline and nozzle-geometry vector $\mathbf{p} = [E, \text{WET}_{\text{RS}}, z_{\text{RS}}, \sigma, z_{\text{snout}}, z_{\text{origin}}]^\top \in \mathbb{R}^6$, the network predicts the 3D relative physical dose distribution $\hat{\mathbf{D}}$ (normalized to the 99.9th-percentile Monte Carlo reference dose) in a single end-to-end differentiable forward pass.
+This repository provides the PyTorch implementation of **FiLM-FNO**, a Feature-wise Linear Modulation-conditioned 3D Fourier Neural Operator surrogate for single-pencil-beam proton therapy dose calculation with upstream range-shifter (RS) awareness. Given a volumetric input tensor on a spot-centric Beam's-Eye-View (BEV) grid ($1.5\text{ mm}$ isotropic spacing, $96 \times 96 \times 336\text{ mm}^3$) — comprising the planning CT stopping power ratio map ($\mathbf{S}$), analytical residual water-equivalent path length ($\mathbf{W}$), and transverse radial distance ($\mathbf{R}$) — alongside a six-element beamline and nozzle-geometry vector $\mathbf{p} = [E, \text{WET}_{\text{RS}}, z_{\text{RS}}, \sigma, z_{\text{snout}}, z_{\text{origin}}]^T$, the network predicts the 3D relative physical dose distribution $\hat{\mathbf{D}}$ (normalized to the 99.9th-percentile Monte Carlo reference dose) in a single end-to-end differentiable forward pass.
 
-The backbone combines a global 3D spectral FNO branch, a local three-level 3D U-Net branch, and a weighted identity skip connection across four layers, dynamically modulated at each layer by channel-wise affine transformations ($\boldsymbol{\gamma}^{(l)}, \boldsymbol{\beta}^{(l)}$) predicted from $\mathbf{p}$. To benchmark performance against an established deep learning dose engine, this repository also integrates the **Dose Transformer Algorithm (DoTA)** baseline (`environment_dota.yml`, operating on a $24 \times 24 \times 150$ grid at $2.0\text{ mm}$ spacing) alongside standardized evaluation pipelines for voxel-wise high-dose $\text{MAE}_{>50\%}$, masked 3D SSIM, distal $R_{80}$ range accuracy, and 3D volumetric $\Gamma$-index analysis across heterogeneous (All-Data) and range-shifter-free (Non-RS) clinical cohorts.
+The backbone combines a global 3D spectral FNO branch, a local three-level 3D U-Net branch, and a weighted identity skip connection across four layers, dynamically modulated at each layer by channel-wise affine transformations ($\boldsymbol{\gamma}^{(l)}, \boldsymbol{\beta}^{(l)}$) predicted from $\mathbf{p}$. To benchmark performance against an established deep learning dose engine, this repository also integrates the **Dose Transformer Algorithm (DoTA)** baseline (`configs/requirements_dota.yaml`, operating on a $24 \times 24 \times 150$ grid at $2.0\text{ mm}$ spacing) alongside standardized evaluation pipelines for voxel-wise high-dose $\text{MAE}_{>50\%}$, masked 3D SSIM, distal $R_{80}$ range accuracy, and 3D volumetric $\Gamma$ index analysis across heterogeneous (All-Data) and range-shifter-free (Non-RS) clinical cohorts.
 
 
 ## Repository Structure
 
+```text
 FNO-dose-prediction/
-├── checkpoints/
+├── checkpoints/                     # Saved model weights and training checkpoints (auto-generated)
 ├── configs/
 │   ├── config_example.yaml          # Template for dataset paths, grid geometry, and hyperparameters
 │   ├── requirements_FNO.yaml        # Conda environment specification for FiLM-FNO (PyTorch)
@@ -37,9 +38,11 @@ FNO-dose-prediction/
 │   └── evaluation.py                # High-dose MAE, masked 3D SSIM, R80 range, and 3D Gamma metrics
 ├── model/
 │   └── general_model.py             # 4-layer 3D FNO + 3D U-Net + FiLM architecture and weighted MSE loss
-├── results/                         # Model predicted doses, and evaluation CSVs (auto-generated)
+├── results/                         # Model predicted doses and evaluation CSVs (auto-generated)
+├── LICENSE
 ├── main.py                          # Main entry point for training and validating FiLM-FNO
 └── README.md
+```
 
 
 ## Prerequisites
